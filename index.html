@@ -2,452 +2,770 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HydrowallAI | Intelligent Water Harvesting</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HydrowallAI | Atmospheric Water Harvesting</title>
+    <meta name="description" content="HydrowallAI - Sistem pemanenan air atmosfer berbasis adsorpsi silika gel dan prediksi kelembapan menggunakan XGBoost.">
 
-<style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f3f7f6;
-    color: #193b36;
-}
+    <style>
+        :root {
+            --navy: #102a43;
+            --blue: #176b87;
+            --cyan: #39a9b8;
+            --light: #f3f8fa;
+            --white: #ffffff;
+            --text: #243b53;
+            --muted: #627d98;
+            --border: #d9e5ec;
+            --green: #16856b;
+        }
 
-header {
-    background: #123f38;
-    color: white;
-    padding: 22px 7%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-.brand {
-    font-size: 25px;
-    font-weight: bold;
-    letter-spacing: 1px;
-}
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--light);
+            color: var(--text);
+            line-height: 1.6;
+        }
 
-.brand span {
-    color: #78d6b6;
-}
+        html {
+            scroll-behavior: smooth;
+        }
 
-.status {
-    font-size: 12px;
-    background: #245d51;
-    padding: 9px 14px;
-    border-radius: 20px;
-}
+        .container {
+            width: min(1120px, 91%);
+            margin: auto;
+        }
 
-main {
-    max-width: 1150px;
-    margin: 35px auto;
-    padding: 0 22px;
-}
+        nav {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
 
-.hero {
-    background: linear-gradient(120deg, #174d43, #287b69);
-    color: white;
-    border-radius: 18px;
-    padding: 40px;
-    margin-bottom: 25px;
-}
+        .nav-inner {
+            height: 72px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-.hero small {
-    color: #a9e5d1;
-    letter-spacing: 2px;
-    font-weight: bold;
-}
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--navy);
+        }
 
-.hero h1 {
-    font-size: 34px;
-    margin: 16px 0;
-}
+        .logo span {
+            color: var(--cyan);
+        }
 
-.hero p {
-    max-width: 650px;
-    line-height: 1.7;
-    color: #e0f0eb;
-}
+        .nav-links {
+            display: flex;
+            gap: 28px;
+        }
 
-.section-title {
-    margin: 32px 0 17px;
-    font-size: 20px;
-}
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
 
-.metrics {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-}
+        .nav-links a:hover {
+            color: var(--blue);
+        }
 
-.card {
-    background: white;
-    border-radius: 13px;
-    padding: 22px;
-    box-shadow: 0 3px 15px #153e3510;
-}
+        .hero {
+            background: linear-gradient(120deg, #102a43, #176b87);
+            color: white;
+            padding: 85px 0 90px;
+            overflow: hidden;
+        }
 
-.metric-label {
-    font-size: 13px;
-    color: #71847e;
-}
+        .hero-content {
+            max-width: 760px;
+        }
 
-.metric-value {
-    font-size: 27px;
-    font-weight: bold;
-    margin-top: 12px;
-    color: #19745e;
-}
+        .eyebrow {
+            display: inline-block;
+            padding: 7px 13px;
+            border: 1px solid rgba(255,255,255,.3);
+            border-radius: 30px;
+            font-size: 11px;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+            margin-bottom: 23px;
+            color: #c9f4f2;
+        }
 
-.metric-note {
-    font-size: 12px;
-    color: #87958f;
-    margin-top: 8px;
-}
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(38px, 6vw, 65px);
+            line-height: 1.08;
+            margin-bottom: 22px;
+        }
 
-.form-card {
-    background: white;
-    padding: 28px;
-    border-radius: 15px;
-    box-shadow: 0 3px 15px #153e3510;
-}
+        h1 span {
+            color: #65d4d0;
+        }
 
-.form-card p {
-    color: #74857f;
-    line-height: 1.6;
-    font-size: 14px;
-    margin: 10px 0 23px;
-}
+        .hero p {
+            max-width: 640px;
+            color: #d5e7ef;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
 
-.fields {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 17px;
-}
+        .hero-btn {
+            display: inline-block;
+            background: #65d4d0;
+            color: #102a43;
+            text-decoration: none;
+            padding: 13px 23px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
 
-label {
-    display: block;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 8px;
-}
+        section {
+            padding: 75px 0;
+        }
 
-input {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #d5e1dc;
-    border-radius: 8px;
-    font-size: 14px;
-    outline: none;
-}
+        .section-label {
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
 
-input:focus {
-    border-color: #23836c;
-}
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(26px, 4vw, 37px);
+            color: var(--navy);
+            line-height: 1.2;
+            margin-bottom: 14px;
+        }
 
-button {
-    width: 100%;
-    padding: 15px;
-    margin-top: 24px;
-    border: none;
-    border-radius: 8px;
-    background: #19745e;
-    color: white;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-}
+        .section-desc {
+            color: var(--muted);
+            max-width: 700px;
+            font-size: 14px;
+        }
 
-button:hover {
-    background: #125b49;
-}
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 35px;
+        }
 
-.result {
-    background: #e7f5ef;
-    border: 1px solid #c9e8da;
-    border-radius: 13px;
-    padding: 28px;
-    margin-top: 25px;
-    text-align: center;
-}
+        .metric {
+            background: white;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
 
-.result h3 {
-    margin-bottom: 12px;
-}
+        .metric-name {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
 
-.result-number {
-    font-size: 43px;
-    color: #18745d;
-    font-weight: bold;
-}
+        .metric-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 9px 0 3px;
+        }
 
-.error {
-    color: #b42318;
-    margin-top: 15px;
-}
+        .metric-note {
+            font-size: 11px;
+            color: var(--muted);
+        }
 
-.info {
-    background: white;
-    padding: 25px;
-    border-radius: 13px;
-    margin-top: 25px;
-    line-height: 1.8;
-    color: #61736d;
-    font-size: 14px;
-}
+        .dashboard {
+            background: white;
+        }
 
-.info h3 {
-    color: #193b36;
-    margin-bottom: 10px;
-}
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 30px;
+            margin-top: 35px;
+            align-items: start;
+        }
 
-.chart {
-    width: 100%;
-    margin-top: 18px;
-    border-radius: 10px;
-}
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 27px;
+        }
 
-footer {
-    text-align: center;
-    padding: 30px;
-    color: #82918b;
-    font-size: 12px;
-}
+        .panel h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--navy);
+            font-size: 19px;
+            margin-bottom: 7px;
+        }
 
-@media(max-width: 850px) {
-    .metrics {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
+        .panel-desc {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 23px;
+        }
 
-@media(max-width: 650px) {
-    .metrics, .fields {
-        grid-template-columns: 1fr;
-    }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
 
-    .hero {
-        padding: 27px;
-    }
+        .field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
 
-    .hero h1 {
-        font-size: 27px;
-    }
-}
-</style>
+        .field input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--navy);
+            outline: none;
+            background: #fbfdfe;
+        }
+
+        .field input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(57,169,184,.12);
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 23px;
+            border: none;
+            background: var(--blue);
+            color: white;
+            padding: 14px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .submit-btn:hover {
+            background: var(--navy);
+        }
+
+        .result-box {
+            background: #eff8f8;
+            border: 1px solid #cce8e5;
+            padding: 22px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .result-label {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .result-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 5px 0;
+        }
+
+        .result-box p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .error-box {
+            background: #fff1f0;
+            border: 1px solid #f3c7c2;
+            color: #a33b32;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .chart-panel {
+            margin-top: 30px;
+        }
+
+        .chart-panel img {
+            width: 100%;
+            display: block;
+            margin-top: 18px;
+            border-radius: 8px;
+        }
+
+        .mechanism {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 35px;
+        }
+
+        .step {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 23px;
+        }
+
+        .step-number {
+            width: 35px;
+            height: 35px;
+            display: grid;
+            place-items: center;
+            background: #e2f4f3;
+            color: var(--blue);
+            border-radius: 9px;
+            font-weight: 800;
+            margin-bottom: 17px;
+        }
+
+        .step h3 {
+            color: var(--navy);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 16px;
+            margin-bottom: 9px;
+        }
+
+        .step p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .about {
+            background: white;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 45px;
+            align-items: center;
+        }
+
+        .about-text {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 16px;
+        }
+
+        .info-card {
+            background: #f0f8fa;
+            border-left: 4px solid var(--cyan);
+            border-radius: 8px;
+            padding: 25px;
+        }
+
+        .info-card h3 {
+            color: var(--navy);
+            font-family: 'Space Grotesk', sans-serif;
+            margin-bottom: 10px;
+        }
+
+        .info-card p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        footer {
+            background: var(--navy);
+            color: #c4d7e2;
+            padding: 30px 0;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        footer strong {
+            color: white;
+        }
+
+        @media (max-width: 800px) {
+            .metrics, .mechanism {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .dashboard-grid, .about-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .nav-links {
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 11px;
+            }
+
+            .metrics, .mechanism, .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 65px 0;
+            }
+
+            section {
+                padding: 55px 0;
+            }
+
+            .panel {
+                padding: 19px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<header>
-    <div class="brand">HYDROWALL<span>AI</span></div>
-    <div class="status">● AI SYSTEM ACTIVE</div>
+<nav>
+    <div class="container nav-inner">
+        <div class="logo">Hydrowall<span>AI</span></div>
+        <div class="nav-links">
+            <a href="#overview">Overview</a>
+            <a href="#prediction">Prediction</a>
+            <a href="#mechanism">Mechanism</a>
+            <a href="#about">About</a>
+        </div>
+    </div>
+</nav>
+
+<header class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="eyebrow">AI-Based Atmospheric Water Harvesting</div>
+            <h1>Harvesting Water.<br><span>Predicting Possibilities.</span></h1>
+            <p>
+                HydrowallAI merupakan rancangan sistem pemanenan air atmosfer
+                berbasis adsorpsi silika gel yang mengintegrasikan model
+                XGBoost untuk memprediksi kelembapan relatif udara keluaran
+                berdasarkan parameter operasional sistem.
+            </p>
+            <a href="#prediction" class="hero-btn">Explore Prediction →</a>
+        </div>
+    </div>
 </header>
 
-<main>
+<section id="overview">
+    <div class="container">
+        <div class="section-label">Model Performance</div>
+        <h2 class="section-title">Evaluasi Model XGBoost</h2>
+        <p class="section-desc">
+            Evaluasi dilakukan menggunakan data Run 1 sebagai data latih
+            dan Run 2 sebagai data uji. Model memprediksi relative humidity
+            pada keluaran sistem.
+        </p>
 
-<section class="hero">
-    <small>ATMOSPHERIC WATER HARVESTING SYSTEM</small>
-    <h1>Intelligent Prediction for Atmospheric Water</h1>
-    <p>
-        Sistem prediksi berbasis Artificial Intelligence untuk
-        menganalisis kelembapan udara keluar pada proses adsorpsi
-        menggunakan model Machine Learning XGBoost.
-    </p>
-</section>
+        <div class="metrics">
+            <div class="metric">
+                <div class="metric-name">Mean Absolute Error</div>
+                <div class="metric-value">6.66</div>
+                <div class="metric-note">MAE (%)</div>
+            </div>
 
-<h2 class="section-title">Model Performance</h2>
+            <div class="metric">
+                <div class="metric-name">Root Mean Squared Error</div>
+                <div class="metric-value">9.26</div>
+                <div class="metric-note">RMSE (%)</div>
+            </div>
 
-<section class="metrics">
-    <div class="card">
-        <div class="metric-label">Mean Absolute Error</div>
-        <div class="metric-value">6.66</div>
-        <div class="metric-note">MAE (%)</div>
-    </div>
+            <div class="metric">
+                <div class="metric-name">Coefficient of Determination</div>
+                <div class="metric-value">0.3352</div>
+                <div class="metric-note">R² Score</div>
+            </div>
 
-    <div class="card">
-        <div class="metric-label">Root Mean Squared Error</div>
-        <div class="metric-value">9.26</div>
-        <div class="metric-note">RMSE (%)</div>
-    </div>
-
-    <div class="card">
-        <div class="metric-label">Coefficient of Determination</div>
-        <div class="metric-value">0.3352</div>
-        <div class="metric-note">R² Score</div>
-    </div>
-
-    <div class="card">
-        <div class="metric-label">Baseline MAE</div>
-        <div class="metric-value">12.82</div>
-        <div class="metric-note">Prediksi menggunakan nilai rata-rata</div>
+            <div class="metric">
+                <div class="metric-name">Baseline MAE</div>
+                <div class="metric-value">12.82</div>
+                <div class="metric-note">Constant mean prediction (%)</div>
+            </div>
+        </div>
     </div>
 </section>
 
-<h2 class="section-title">AI Prediction System</h2>
+<section class="dashboard" id="prediction">
+    <div class="container">
+        <div class="section-label">Interactive Dashboard</div>
+        <h2 class="section-title">RH Outlet Prediction</h2>
+        <p class="section-desc">
+            Masukkan parameter operasional untuk memperoleh estimasi
+            kelembapan relatif udara pada keluaran sistem berdasarkan model
+            machine learning yang telah dilatih.
+        </p>
 
-<section class="form-card">
-    <h2>Environmental Parameters</h2>
-    <p>
-        Masukkan 11 parameter operasional untuk memperoleh
-        estimasi relative humidity udara keluar menggunakan XGBoost.
-    </p>
+        <div class="dashboard-grid">
+            <div class="panel">
+                <h3>Input Parameters</h3>
+                <p class="panel-desc">
+                    Masukkan 11 parameter sesuai satuan pengukuran.
+                </p>
 
-    <form method="POST">
-        <div class="fields">
+                <form method="POST" action="/">
+                    <div class="form-grid">
 
-            <div>
-                <label>Suhu Bed MTZ 1 (°C)</label>
-                <input type="number" step="any" name="bed_temp_mtz1_C" required>
+                        <div class="field">
+                            <label>Bed Temperature MTZ 1 (°C)</label>
+                            <input type="number" step="any" name="bed_temp_mtz1_C" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Bed Temperature MTZ 2 (°C)</label>
+                            <input type="number" step="any" name="bed_temp_mtz2_C" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Bed Temperature MTZ 3 (°C)</label>
+                            <input type="number" step="any" name="bed_temp_mtz3_C" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Wall Temperature MTZ 1 (°C)</label>
+                            <input type="number" step="any" name="wall_temp_mtz1_C" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Wall Temperature MTZ 2 (°C)</label>
+                            <input type="number" step="any" name="wall_temp_mtz2_C" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Wall Temperature MTZ 3 (°C)</label>
+                            <input type="number" step="any" name="wall_temp_mtz3_C" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Air Temperature Inlet (°C)</label>
+                            <input type="number" step="any" name="air_temp_inlet_C" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Ambient Temperature (°C)</label>
+                            <input type="number" step="any" name="ambient_temp_1_C" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Inlet Pressure (Pa)</label>
+                            <input type="number" step="any" name="pressure_inlet_Pa" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Inlet Relative Humidity (%)</label>
+                            <input type="number" step="any" name="relative_humidity_inlet_pct" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Inlet Air Velocity (m/s)</label>
+                            <input type="number" step="any" name="air_velocity_inlet_m_s" required>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        Predict Outlet Humidity →
+                    </button>
+                </form>
+
+                {% if prediction is not none %}
+                <div class="result-box">
+                    <div class="result-label">PREDICTION RESULT</div>
+                    <div class="result-value">{{ prediction }}%</div>
+                    <p>Predicted outlet relative humidity based on the XGBoost model.</p>
+                </div>
+                {% endif %}
+
+                {% if error %}
+                <div class="error-box">
+                    Prediction error: {{ error }}
+                </div>
+                {% endif %}
             </div>
 
-            <div>
-                <label>Suhu Bed MTZ 2 (°C)</label>
-                <input type="number" step="any" name="bed_temp_mtz2_C" required>
-            </div>
+            <div class="panel">
+                <h3>About the Prediction</h3>
+                <p class="panel-desc">
+                    Model-based estimation of outlet relative humidity.
+                </p>
 
-            <div>
-                <label>Suhu Bed MTZ 3 (°C)</label>
-                <input type="number" step="any" name="bed_temp_mtz3_C" required>
-            </div>
+                <div class="info-card">
+                    <h3>Machine Learning Model</h3>
+                    <p>
+                        XGBoost Regressor digunakan untuk mempelajari hubungan
+                        antara kondisi termal, tekanan, kelembapan, dan
+                        kecepatan udara terhadap relative humidity outlet.
+                    </p>
+                </div>
 
-            <div>
-                <label>Suhu Dinding MTZ 1 (°C)</label>
-                <input type="number" step="any" name="wall_temp_mtz1_C" required>
-            </div>
+                <div style="margin-top:20px;">
+                    <h3>Model Evaluation</h3>
+                    <p class="panel-desc" style="margin-top:8px;">
+                        MAE menunjukkan rata-rata selisih absolut prediksi,
+                        RMSE menunjukkan besarnya kesalahan prediksi dengan
+                        penalti lebih besar pada kesalahan yang tinggi,
+                        sedangkan R² menggambarkan proporsi variasi target
+                        yang dapat dijelaskan model.
+                    </p>
+                </div>
 
-            <div>
-                <label>Suhu Dinding MTZ 2 (°C)</label>
-                <input type="number" step="any" name="wall_temp_mtz2_C" required>
+                <div class="result-box">
+                    <div class="result-label">PREDICTION TARGET</div>
+                    <div class="result-value" style="font-size:25px;">
+                        RH Outlet
+                    </div>
+                    <p>Relative Humidity (%)</p>
+                </div>
             </div>
-
-            <div>
-                <label>Suhu Dinding MTZ 3 (°C)</label>
-                <input type="number" step="any" name="wall_temp_mtz3_C" required>
-            </div>
-
-            <div>
-                <label>Suhu Udara Masuk (°C)</label>
-                <input type="number" step="any" name="air_temp_inlet_C" required>
-            </div>
-
-            <div>
-                <label>Suhu Lingkungan (°C)</label>
-                <input type="number" step="any" name="ambient_temp_1_C" required>
-            </div>
-
-            <div>
-                <label>Tekanan Masuk (Pa)</label>
-                <input type="number" step="any" name="pressure_inlet_Pa" required>
-            </div>
-
-            <div>
-                <label>RH Udara Masuk (%)</label>
-                <input type="number" step="any" name="relative_humidity_inlet_pct" required>
-            </div>
-
-            <div>
-                <label>Kecepatan Udara Masuk (m/s)</label>
-                <input type="number" step="any" name="air_velocity_inlet_m_s" required>
-            </div>
-
         </div>
 
-        <button type="submit">RUN AI PREDICTION →</button>
-    </form>
-
-    {% if prediction is not none %}
-    <div class="result">
-        <h3>Predicted Outlet Relative Humidity</h3>
-        <div class="result-number">{{ prediction }}%</div>
-        <p>Hasil estimasi model XGBoost</p>
-    </div>
-    {% endif %}
-
-    {% if error %}
-    <div class="error">{{ error }}</div>
-    {% endif %}
-</section>
-
-<section class="info">
-    <h3>Model Evaluation</h3>
-    <p>
-        Model XGBoost menghasilkan MAE sebesar 6,66 dan RMSE
-        sebesar 9,26, dengan nilai R² sebesar 0,3352 pada data pengujian.
-        Nilai MAE model lebih rendah dibandingkan baseline sebesar
-        12,82, yang menunjukkan peningkatan kemampuan prediksi
-        dibandingkan penggunaan nilai rata-rata.
-    </p>
-
-    <h3 style="margin-top:22px;">Actual vs Predicted Outlet RH</h3>
-    <img
-        src="{{ url_for('static', filename='grafik_prediksi.png') }}"
-        alt="Grafik perbandingan RH aktual dan prediksi"
-        class="chart"
-    >
-    <p>
-        Grafik memperlihatkan perbandingan kelembapan relatif aktual
-        dan hasil prediksi model XGBoost pada data pengujian.
-    </p>
-</section>
-
-<section class="info">
-    <h3>HydrowallAI Working Mechanism</h3>
-    <p>Rancangan proses pemanenan air atmosfer melalui empat tahapan utama:</p>
-
-    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:20px;">
-
-        <div class="card">
-            <h3>01</h3>
-            <b>Adsorption</b>
-            <p>Silica gel menyerap uap air dari udara.</p>
+        <div class="panel chart-panel">
+            <h3>Actual vs Predicted Values</h3>
+            <p class="panel-desc">
+                Visualisasi perbandingan nilai kelembapan relatif aktual
+                dan hasil prediksi model pada data pengujian.
+            </p>
+            <img src="/grafik_prediksi.png"
+                 alt="Grafik perbandingan nilai aktual dan prediksi XGBoost"
+                 onerror="this.style.display='none'; document.getElementById('chart-error').style.display='block';">
+            <p id="chart-error" style="display:none;color:#a33b32;font-size:13px;">
+                Grafik belum tersedia. Periksa file grafik_prediksi.png di folder public.
+            </p>
         </div>
-
-        <div class="card">
-            <h3>02</h3>
-            <b>Desorption</b>
-            <p>Pemanasan melepaskan uap air dari silica gel.</p>
-        </div>
-
-        <div class="card">
-            <h3>03</h3>
-            <b>Condensation</b>
-            <p>Uap air didinginkan hingga berubah menjadi cairan.</p>
-        </div>
-
-        <div class="card">
-            <h3>04</h3>
-            <b>Water Collection</b>
-            <p>Air hasil kondensasi ditampung.</p>
-        </div>
-
     </div>
 </section>
 
-<section class="info">
-    <h3>About HydrowallAI</h3>
-    HydrowallAI merupakan rancangan sistem pemanenan air atmosfer
-    yang mengintegrasikan konsep adsorpsi silica gel dengan
-    pemodelan kecerdasan buatan. Model XGBoost digunakan untuk
-    memprediksi relative humidity udara keluar berdasarkan
-    parameter suhu, tekanan, kelembapan, dan kecepatan udara.
-    <br><br>
-    <b>Catatan ilmiah:</b> Model dilatih menggunakan dataset
-    referensi eksperimen adsorpsi silica gel. Nilai prediksi
-    merupakan estimasi kelembapan relatif, bukan pengukuran
-    langsung maupun volume air yang dihasilkan.
+<section id="mechanism">
+    <div class="container">
+        <div class="section-label">System Concept</div>
+        <h2 class="section-title">How HydrowallAI Works</h2>
+        <p class="section-desc">
+            Rancangan sistem memanfaatkan siklus adsorpsi dan desorpsi
+            untuk memperoleh air dari uap air di atmosfer.
+        </p>
+
+        <div class="mechanism">
+            <div class="step">
+                <div class="step-number">01</div>
+                <h3>Adsorption</h3>
+                <p>
+                    Udara atmosfer dialirkan menuju material silika gel
+                    yang mengadsorpsi uap air dari udara.
+                </p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">02</div>
+                <h3>Desorption</h3>
+                <p>
+                    Pemanasan material membantu melepaskan uap air
+                    yang sebelumnya teradsorpsi.
+                </p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">03</div>
+                <h3>Condensation</h3>
+                <p>
+                    Uap air yang dilepaskan dialirkan menuju kondensor
+                    untuk mengalami pendinginan dan pengembunan.
+                </p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">04</div>
+                <h3>Water Collection</h3>
+                <p>
+                    Air hasil kondensasi ditampung pada wadah
+                    pengumpulan sebagai hasil proses sistem.
+                </p>
+            </div>
+        </div>
+    </div>
 </section>
 
-</main>
+<section class="about" id="about">
+    <div class="container about-grid">
+        <div>
+            <div class="section-label">About the Project</div>
+            <h2 class="section-title">Technology for Atmospheric Water Harvesting</h2>
+            <p class="about-text">
+                HydrowallAI mengembangkan rancangan konseptual pemanenan
+                air atmosfer melalui pemanfaatan material adsorben
+                silika gel. Sistem ini mengintegrasikan pendekatan
+                machine learning untuk memprediksi kelembapan relatif
+                udara keluaran berdasarkan parameter operasional.
+            </p>
+            <p class="about-text">
+                Model XGBoost dilatih menggunakan data eksperimen
+                adsorpsi uap air pada silika gel. Hasil prediksi
+                digunakan sebagai informasi pendukung untuk memahami
+                karakteristik proses, bukan sebagai pengukuran langsung
+                volume air yang dihasilkan.
+            </p>
+        </div>
+
+        <div class="info-card">
+            <h3>Data & Methodology</h3>
+            <p>
+                <strong>Dataset:</strong> Experimental data on water
+                vapour adsorption on silica gel in fully packed and
+                Z-annulus packed beds (Yeboah & Darkwa, 2021).
+                <br><br>
+                <strong>Algorithm:</strong> XGBoost Regressor.
+                <br><br>
+                <strong>Training data:</strong> Run 1 (7,560 observations).
+                <br><br>
+                <strong>Testing data:</strong> Run 2 (7,174 observations).
+                <br><br>
+                <strong>Target variable:</strong> Relative Humidity Outlet (%).
+            </p>
+        </div>
+    </div>
+</section>
 
 <footer>
-    HYDROWALLAI © 2026 | AI-BASED ATMOSPHERIC WATER HARVESTING
+    <div class="container">
+        <strong>HydrowallAI</strong> — AI-Based Atmospheric Water Harvesting System
+        <br>
+        <span>Conceptual System Design & Machine Learning Prediction</span>
+    </div>
 </footer>
 
 </body>
